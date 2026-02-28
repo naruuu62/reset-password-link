@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reset Password</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+        .card {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 400px;
+            width: 85%;
+        }
+        .spinner {
+            border: 4px solid #e5e7eb;
+            border-top: 4px solid #3b82f6;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px auto;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        h2 { margin-top: 0; font-size: 1.5rem; }
+        p { color: #6b7280; line-height: 1.5; font-size: 0.95rem; }
+        .btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 24px;
+            background-color: #3b82f6;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: background-color 0.2s;
+        }
+        .btn:hover { background-color: #2563eb; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="spinner" id="spinner"></div>
+        <h2 id="title">Sedang Membuka Aplikasi... 🚀</h2>
+        <p id="message">Mohon tunggu sebentar, kami sedang mengarahkan kamu kembali ke aplikasi Android untuk mengatur ulang password.</p>
+        
+        <a href="#" id="manualBtn" class="btn" style="display: none;">Buka Aplikasi Sekarang</a>
+    </div>
+
+    <script>
+        window.onload = function() {
+            // 1. Tangkap token rahasia dari URL yang dikirim Supabase
+            const hash = window.location.hash;
+            const search = window.location.search;
+
+            // 2. Ganti dengan custom scheme aplikasi Android kamu
+            const androidScheme = "com.example.authexample://callback";
+            
+            // 3. Gabungkan scheme aplikasi dengan token
+            const deepLink = androidScheme + search + hash;
+
+            // 4. Set link di tombol fallback buat jaga-jaga
+            const manualBtn = document.getElementById("manualBtn");
+            manualBtn.href = deepLink;
+
+            // 5. Coba lakukan Redirect OTOMATIS ke aplikasi Android
+            window.location.href = deepLink;
+
+            // 6. Kalau dalam 3 detik browser gak mau pindah (diblokir), munculkan tombol manual
+            setTimeout(() => {
+                document.getElementById("spinner").style.display = "none";
+                document.getElementById("title").innerText = "Aksi Diperlukan";
+                document.getElementById("message").innerText = "Browser kamu memblokir pengalihan otomatis. Silakan klik tombol di bawah untuk melanjutkan.";
+                manualBtn.style.display = "inline-block";
+            }, 3000);
+        };
+    </script>
+</body>
+</html>
